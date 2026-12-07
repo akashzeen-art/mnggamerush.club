@@ -1,0 +1,9 @@
+RewriteEngine On
+
+# Auth API proxy -> PHP (avoids CORS / mixed-content on live domain)
+RewriteRule ^api-proxy/(.*)$ api-proxy.php?path=$1 [QSA,L]
+
+# SPA fallback for React Router
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.html [L]

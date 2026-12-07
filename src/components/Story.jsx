@@ -4,11 +4,13 @@ import { useNavigate } from "react-router-dom";
 import Button from "./Button";
 import AnimatedTitle from "./AnimatedTitle";
 import { useLanguage } from "../context/LanguageContext";
+import { useAuth } from "../context/AuthContext";
 
 const FloatingImage = () => {
   const frameRef = useRef(null);
   const navigate = useNavigate();
   const { t } = useLanguage();
+  const { requireAccess } = useAuth();
 
   const handleMouseMove = (e) => {
     const { clientX, clientY } = e;
@@ -110,8 +112,10 @@ const FloatingImage = () => {
             </p>
 
             <div onClick={() => {
-              navigate('/games');
-              setTimeout(() => window.scrollTo(0, 0), 100);
+              requireAccess(() => {
+                navigate('/games');
+                setTimeout(() => window.scrollTo(0, 0), 100);
+              });
             }}>
               <Button id="realm-btn" title={t.playNow} containerClass="mt-5" />
             </div>

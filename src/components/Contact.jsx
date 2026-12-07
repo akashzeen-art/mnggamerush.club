@@ -2,6 +2,7 @@ import AnimatedTitle from "./AnimatedTitle";
 import Button from "./Button";
 import { useNavigate } from "react-router-dom";
 import { useLanguage } from "../context/LanguageContext";
+import { useAuth } from "../context/AuthContext";
 
 const ImageClipBox = ({ src, clipClass }) => (
   <div className={clipClass}>
@@ -12,6 +13,7 @@ const ImageClipBox = ({ src, clipClass }) => (
 const Contact = () => {
   const navigate = useNavigate();
   const { t } = useLanguage();
+  const { requireAccess } = useAuth();
 
   return (
     <div id="contact" className="my-20 min-h-96 w-screen  px-10">
@@ -48,7 +50,12 @@ const Contact = () => {
             className="special-font !md:text-[6.2rem] w-full font-zentry !text-5xl !font-black !leading-[.9]"
           />
 
-          <div onClick={() => { navigate('/games'); setTimeout(() => window.scrollTo(0, 0), 100); }}>
+          <div onClick={() => {
+            requireAccess(() => {
+              navigate('/games');
+              setTimeout(() => window.scrollTo(0, 0), 100);
+            });
+          }}>
             <Button title={t.playNow} containerClass="mt-10 cursor-pointer" />
           </div>
         </div>

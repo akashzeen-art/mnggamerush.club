@@ -6,6 +6,7 @@ import { TiLocationArrow } from "react-icons/ti";
 import { IoMdClose } from "react-icons/io";
 import AnimatedTitle from "../components/AnimatedTitle";
 import { useLanguage } from "../context/LanguageContext";
+import { useAuth } from "../context/AuthContext";
 import { getPremiumGamesAvengersFirst } from "../data/premiumGames";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -132,6 +133,7 @@ const CircleGame = ({ game, index, isMobile, isTablet, onPlay }) => {
 
 const GamesPage = () => {
   const { t } = useLanguage();
+  const { requireAccess } = useAuth();
   const [isMobile, setIsMobile] = useState(false);
   const [isTablet, setIsTablet] = useState(false);
   const [gameUrl, setGameUrl] = useState(null);
@@ -140,6 +142,10 @@ const GamesPage = () => {
   const sliderGames = games.slice(0, 7);
   const circleGames = games.slice(7, 15);
   const gridGames = games.slice(15, 27);
+
+  const handlePlay = (url) => {
+    requireAccess(() => setGameUrl(url));
+  };
 
   const handleClose = () => {
     setGameUrl(null);
@@ -207,7 +213,7 @@ const GamesPage = () => {
             />
             <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 md:grid-cols-4">
               {sliderGames.map((game) => (
-                <GameCard key={game.id} game={game} onPlay={setGameUrl} />
+                <GameCard key={game.id} game={game} onPlay={handlePlay} />
               ))}
             </div>
           </div>
@@ -218,7 +224,7 @@ const GamesPage = () => {
             />
             <div className="relative mx-auto flex h-[280px] w-full max-w-[280px] items-center justify-center sm:h-[400px] sm:max-w-[400px] md:h-[550px] md:max-w-[650px]">
               {circleGames.map((game, index) => (
-                <CircleGame key={game.id} game={game} index={index} isMobile={isMobile} isTablet={isTablet} onPlay={setGameUrl} />
+                <CircleGame key={game.id} game={game} index={index} isMobile={isMobile} isTablet={isTablet} onPlay={handlePlay} />
               ))}
               <img src="/220208.gif" alt="center" className="absolute size-20 rounded-full object-cover sm:size-26 md:size-32" />
             </div>
@@ -230,7 +236,7 @@ const GamesPage = () => {
             />
             <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
               {shuffledPremium.map((game) => (
-                <GameCard key={game.id} game={game} onPlay={setGameUrl} />
+                <GameCard key={game.id} game={game} onPlay={handlePlay} />
               ))}
             </div>
           </div>
@@ -241,7 +247,7 @@ const GamesPage = () => {
             />
             <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
               {gridGames.map((game) => (
-                <GameCard key={game.id} game={game} onPlay={setGameUrl} />
+                <GameCard key={game.id} game={game} onPlay={handlePlay} />
               ))}
             </div>
           </div>

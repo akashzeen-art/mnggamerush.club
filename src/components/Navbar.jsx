@@ -1,14 +1,16 @@
-import clsx from "clsx";
 import gsap from "gsap";
 import { useWindowScroll } from "react-use";
 import { useEffect, useRef, useState } from "react";
 import { TiLocationArrow } from "react-icons/ti";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Button from "./Button";
 import { useLanguage } from "../context/LanguageContext";
+import { useAuth } from "../context/AuthContext";
 
 const NavBar = () => {
   const { t } = useLanguage();
+  const { isActive, requireAccess } = useAuth();
+  const navigate = useNavigate();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const navContainerRef = useRef(null);
   const { y: currentScrollY } = useWindowScroll();
@@ -19,9 +21,19 @@ const NavBar = () => {
     { name: t.home, path: "/" },
     { name: t.games, path: "/games" },
     { name: t.categories, path: "/categories" },
+    ...(isActive ? [{ name: "My Account", path: "/account" }] : []),
   ];
 
   const playWhoosh = () => new Audio("/audio/Whoosh.mp3").play();
+
+  const handlePlayNow = (e) => {
+    e.preventDefault();
+    playWhoosh();
+    requireAccess(() => {
+      navigate("/games");
+      setTimeout(() => window.scrollTo(0, 0), 100);
+    });
+  };
 
   useEffect(() => {
     if (currentScrollY === 0) {
@@ -56,14 +68,14 @@ const NavBar = () => {
             <Link to="/">
               <img src="/logo/GameRushlogo.png" alt="Game Rush" className="h-16 w-auto md:h-20" />
             </Link>
-            <Link to="/games">
+            <div className="hidden md:block" onClick={handlePlayNow}>
               <Button
                 id="play-now-button"
                 title={t.playNow}
                 rightIcon={<TiLocationArrow />}
                 containerClass="bg-blue-50 md:flex hidden items-center justify-center gap-1"
               />
-            </Link>
+            </div>
           </div>
 
           <div className="flex h-full items-center gap-4">
@@ -73,6 +85,18 @@ const NavBar = () => {
                   {item.name}
                 </Link>
               ))}
+              {!isActive && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    playWhoosh();
+                    requireAccess();
+                  }}
+                  className="nav-hover-btn"
+                >
+                  Login
+                </button>
+              )}
             </div>
 
             <button
@@ -98,6 +122,30 @@ const NavBar = () => {
                 {item.name}
               </Link>
             ))}
+            {!isActive && (
+              <button
+                type="button"
+                onClick={() => {
+                  playWhoosh();
+                  setIsMobileMenuOpen(false);
+                  requireAccess();
+                }}
+                className="block w-full py-3 text-left text-white font-general text-sm uppercase hover:text-blue-75 transition-colors"
+              >
+                Login
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                setIsMobileMenuOpen(false);
+                handlePlayNow({ preventDefault() {} });
+              }}
+              className="mt-2 flex w-full items-center justify-center gap-1 rounded-full bg-violet-300 px-4 py-3 font-general text-sm font-bold uppercase text-black"
+            >
+              {t.playNow}
+              <TiLocationArrow />
+            </button>
           </div>
         )}
       </header>

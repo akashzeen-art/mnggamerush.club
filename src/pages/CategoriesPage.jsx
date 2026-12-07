@@ -5,6 +5,7 @@ import { useLocation } from "react-router-dom";
 import { gamesData } from "../data/gamesData";
 import { getPremiumGamesAvengersFirst } from "../data/premiumGames";
 import { useLanguage } from "../context/LanguageContext";
+import { useAuth } from "../context/AuthContext";
 
 const premiumAsGamesData = getPremiumGamesAvengersFirst().map((g) => ({
   name: g.title,
@@ -15,6 +16,7 @@ const premiumAsGamesData = getPremiumGamesAvengersFirst().map((g) => ({
 
 const CategoriesPage = () => {
   const { t } = useLanguage();
+  const { requireAccess } = useAuth();
   const location = useLocation();
   const [selectedCategory, setSelectedCategory] = useState(location.state?.category || "All Games");
   const [gameUrl, setGameUrl] = useState(null);
@@ -40,7 +42,7 @@ const CategoriesPage = () => {
 
   const handlePlay = (url) => {
     new Audio('/audio/Whoosh.mp3').play();
-    setGameUrl(url);
+    requireAccess(() => setGameUrl(url));
   };
 
   const handleClose = () => {
